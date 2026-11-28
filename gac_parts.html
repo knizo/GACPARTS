@@ -13,11 +13,8 @@
     <!-- ספריית PapaParse לקריאת CSV -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
-    <!-- =====================================================================
-         Google AdSense - Top of Page Script
-         Replace ca-pub-YOUR_CLIENT_ID with your real AdSense Publisher ID.
-         ===================================================================== -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_CLIENT_ID"
+    <!-- Google AdSense Script -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9523641784991088"
             crossorigin="anonymous"></script>
 
     <style>
@@ -405,16 +402,13 @@
 <body>
 
 <div class="container">
-    <!-- =====================================================================
-         Google AdSense - Top Banner (Above Header / Search)
-         Replace data-ad-client and data-ad-slot with your real AdSense IDs.
-         ===================================================================== -->
+    <!-- Google AdSense - Top Banner (gac-parts) -->
     <div class="ad-container" id="topAdBanner" aria-label="מודעה בראש העמוד">
         <span class="ad-caption">מודעה (Google AdSense)</span>
         <ins class="adsbygoogle"
              style="display:block"
-             data-ad-client="ca-pub-YOUR_CLIENT_ID"
-             data-ad-slot="YOUR_TOP_SLOT_ID"
+             data-ad-client="ca-pub-9523641784991088"
+             data-ad-slot="6372562455"
              data-ad-format="auto"
              data-full-width-responsive="true"></ins>
     </div>
@@ -435,16 +429,13 @@
         </table>
     </div>
 
-    <!-- =====================================================================
-         [Google AdSense - שלב 2ב: מודעה תחתונה מתחת לטבלת החלפים]
-         החלף את ca-pub-YOUR_CLIENT_ID ואת YOUR_SLOT_ID_BOTTOM במזהים האמיתיים שלך.
-         ===================================================================== -->
+    <!-- Google AdSense - Bottom Banner (gac-parts) -->
     <div class="ad-container" aria-label="אזור מודעה תחתון">
         <span class="ad-caption">מודעה (Google AdSense)</span>
         <ins class="adsbygoogle"
              style="display:block"
-             data-ad-client="ca-pub-YOUR_CLIENT_ID"
-             data-ad-slot="YOUR_SLOT_ID_BOTTOM"
+             data-ad-client="ca-pub-9523641784991088"
+             data-ad-slot="6372562455"
              data-ad-format="auto"
              data-full-width-responsive="true"></ins>
     </div>
@@ -479,9 +470,6 @@
 7210001AVN0400,מקורי פנס ראשי שמאל,כן,"8,040.50",AION Y,מקורי
 7210011CVN0200,מקורי פנס ראשי שמאל,כן,"9,607.50",AION V,מקורי`;
 
-    /**
-     * ניקוי מוחלט למק"טים (מזהים): מסיר תווי כיווניות נסתרים וכל רווח.
-     */
     function sanitizeSku(val) {
         if (val === null || val === undefined) return '';
         return String(val)
@@ -490,10 +478,6 @@
             .trim();
     }
 
-    /**
-     * ניקוי טקסט כללי (תיאורים, דגמים ושאילתות חיפוש):
-     * מסיר תווי כיווניות נסתרים ורווחים כפולים/קצוות, אך שומר על רווחים פנימיים בעברית ובחיפוש.
-     */
     function sanitizeText(val) {
         if (val === null || val === undefined) return '';
         return String(val)
@@ -502,9 +486,6 @@
             .trim();
     }
 
-    /**
-     * המרת מחרוזת מחיר (כולל פסיקים או נקודות/רווחים) למספר עשרוני תקין.
-     */
     function parsePrice(val) {
         if (val === null || val === undefined) return NaN;
         const cleaned = String(val)
@@ -516,9 +497,6 @@
         return Number.isFinite(num) && num >= 0 ? num : NaN;
     }
 
-    /**
-     * עיצוב מספר כמטבע שקל ישראלי (ללא מע"מ).
-     */
     function formatILS(num) {
         if (!Number.isFinite(num)) return '₪0.00';
         return '₪' + num.toLocaleString('he-IL', {
@@ -527,9 +505,6 @@
         });
     }
 
-    /**
-     * זיהוי דינמי של שם עמודת המחיר ועמודת הדגמים מתוך כותרות ה-CSV.
-     */
     function findPriceHeader() {
         return headers.find(h => h.includes('מחיר')) || headers[4] || '';
     }
@@ -542,9 +517,6 @@
         return headers.find(h => h.includes('מלאי')) || '';
     }
 
-    /**
-     * עדכון תצוגת העדכון האחרון בפוטר של העמוד.
-     */
     function renderLastUpdatedFooter() {
         const updateEl = document.getElementById('lastUpdateValue');
         if (!updateEl) return;
@@ -566,9 +538,6 @@
         }
     }
 
-    /**
-     * פענוח תוכן CSV באמצעות PapaParse.
-     */
     function parseCSVContent(csvContent) {
         const statsEl = document.getElementById('searchStats');
         try {
@@ -589,9 +558,6 @@
         }
     }
 
-    /**
-     * טעינת CSV מהשרת החיצוני עם נפילה אוטומטית לנתוני גיבוי במקרה של כשל רשת/CORS.
-     */
     function loadDefaultCSV() {
         const statsEl = document.getElementById('searchStats');
         if (statsEl) statsEl.textContent = 'טוען נתונים...';
@@ -620,9 +586,6 @@
         }
     }
 
-    /**
-     * עיבוד הנתונים לאחר פענוח והצגתם בטבלה.
-     */
     function processParsedData(results) {
         rawData = Array.isArray(results.data) ? results.data : [];
         headers = (results.meta && Array.isArray(results.meta.fields) && results.meta.fields.length > 0)
@@ -633,9 +596,6 @@
         renderTable(rawData);
     }
 
-    /**
-     * בניית כותרות הטבלה ושורת הסינון לפי עמודה.
-     */
     function buildTableHeader() {
         const thead = document.getElementById('tableHeader');
         if (!thead) return;
@@ -668,9 +628,6 @@
         thead.innerHTML = headerRow + filterRow;
     }
 
-    /**
-     * רינדור שורות הטבלה ועדכון מונה התוצאות.
-     */
     function renderTable(data) {
         const tbody = document.getElementById('tableBody');
         const statsEl = document.getElementById('searchStats');
@@ -716,9 +673,6 @@
         }
     }
 
-    /**
-     * סינון החלפים לפי חיפוש כללי וסינון פרטני לכל עמודה.
-     */
     function filterParts() {
         const searchInput = document.getElementById('searchInput');
         const globalQuery = searchInput ? sanitizeText(searchInput.value).toLowerCase() : '';
@@ -761,9 +715,6 @@
         renderTable(filtered);
     }
 
-    /**
-     * אתחול משבצות Google AdSense בעמוד בצורה בטוחה.
-     */
     function initAdSenseSlots() {
         try {
             const slots = document.querySelectorAll('ins.adsbygoogle');
