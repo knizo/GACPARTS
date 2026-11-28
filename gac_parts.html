@@ -4,66 +4,176 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>חיפוש חלפים - GAC / AION Y V</title>
+
+    <!-- Google Fonts: Inter & Assistant/Heebo fallback for crisp Hebrew + Latin numerals -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- ספריית PapaParse לקריאת CSV -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <!-- =====================================================================
+         Google AdSense - Top of Page Script
+         Replace ca-pub-YOUR_CLIENT_ID with your real AdSense Publisher ID.
+         ===================================================================== -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_CLIENT_ID"
+            crossorigin="anonymous"></script>
+
     <style>
         :root {
             --primary-color: #0056b3;
-            --primary-hover: #004085;
+            --primary-hover: #003d82;
+            --primary-soft: #e8f1fc;
+            --accent-color: #0f766e;
             --bg-color: #f4f6f9;
             --card-bg: #ffffff;
-            --text-color: #333;
-            --border-color: #e0e0e0;
+            --text-color: #1e293b;
+            --muted-text: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Inter', 'Assistant', system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0;
-            padding: 15px;
+            padding: 16px;
             direction: rtl;
+            line-height: 1.45;
         }
 
         .container {
-            max-width: 1400px;
+            max-width: 1440px;
             margin: 0 auto;
         }
 
-        h1 {
+        .page-header {
             text-align: center;
-            color: var(--primary-color);
-            margin-bottom: 20px;
-            font-size: 1.8rem;
+            margin-bottom: 18px;
         }
 
-        .controls-box {
-            position: sticky;
-            top: 10px;
-            z-index: 100;
+        h1 {
+            color: var(--primary-color);
+            margin: 0 0 6px 0;
+            font-size: 1.85rem;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            margin: 0;
+            color: var(--muted-text);
+            font-size: 0.92rem;
+        }
+
+        /* Google AdSense Slot Styling */
+        .ad-slot-wrapper {
             background: var(--card-bg);
-            padding: 15px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            margin: 14px 0;
+            text-align: center;
+            min-height: 92px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ad-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            letter-spacing: 0.4px;
+            margin-bottom: 4px;
+            user-select: none;
+        }
+
+        .ad-slot-wrapper ins.adsbygoogle {
+            display: block;
+            width: 100%;
+            min-height: 60px;
+        }
+
+        /* Sticky Search & Filter Controls */
+        .controls-box {
+            position: sticky;
+            top: 8px;
+            z-index: 100;
+            background: var(--card-bg);
+            padding: 14px 16px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
         }
 
         .global-search {
+            flex: 1;
             width: 100%;
             padding: 12px 16px;
-            font-size: 16px;
+            font-size: 15px;
+            font-family: inherit;
             border: 2px solid var(--border-color);
-            border-radius: 8px;
-            box-sizing: border-box;
+            border-radius: var(--radius-sm);
             outline: none;
-            transition: border-color 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fff;
+            color: var(--text-color);
         }
 
         .global-search:focus {
             border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.12);
+        }
+
+        .reset-btn {
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        .reset-btn:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        .meta-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            color: var(--muted-text);
         }
 
         .stats {
@@ -72,10 +182,33 @@
             text-align: left;
         }
 
+        /* עיצוב אזורי מודעות Google AdSense */
+        .ad-container {
+            background: var(--card-bg);
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 14px 0;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ad-caption {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            user-select: none;
+        }
+
         .table-wrapper {
             background: var(--card-bg);
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
             overflow-x: auto;
             max-height: 70vh;
             -webkit-overflow-scrolling: touch;
@@ -105,10 +238,17 @@
             word-break: keep-all !important;
         }
 
+        .price-cell {
+            direction: ltr;
+            text-align: left;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
         th {
             background-color: #f8f9fa;
-            color: #495057;
-            font-weight: 600;
+            color: #334155;
+            font-weight: 700;
             position: sticky;
             top: 0;
             z-index: 10;
@@ -124,11 +264,14 @@
             width: 100%;
             padding: 6px 8px;
             font-size: 12px;
+            font-family: inherit;
             border: 1px solid #cbd5e0;
-            border-radius: 4px;
+            border-radius: 5px;
             box-sizing: border-box;
             outline: none;
             direction: rtl;
+            background: #fff;
+            color: var(--text-color);
         }
 
         .col-filter:focus {
@@ -142,25 +285,70 @@
 
         .status-msg {
             text-align: center;
-            padding: 20px;
-            color: #666;
+            padding: 24px;
+            color: var(--muted-text);
         }
 
-        /* התאמה רספונסיבית לסמארטפונים */
+        /* סגנון פוטר עדכון אחרון וזכויות יוצרים */
+        .page-footer {
+            margin-top: 18px;
+            padding: 14px 18px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.86rem;
+            color: var(--muted-text);
+        }
+
+        .page-footer strong {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        /* התאמה רספונסיבית לטאבלט וסמארטפון */
+        @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         @media (max-width: 768px) {
             body {
-                padding: 8px;
+                padding: 10px;
+            }
+
+            .page-footer {
+                padding: 12px;
+                flex-direction: column;
+                text-align: center;
+                font-size: 0.8rem;
+                gap: 6px;
             }
 
             h1 {
-                font-size: 1.4rem;
-                margin-bottom: 12px;
+                font-size: 1.45rem;
             }
 
             .controls-box {
                 padding: 10px;
-                top: 5px;
+                top: 6px;
                 gap: 8px;
+            }
+
+            .search-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .reset-btn {
+                padding: 9px 12px;
+                font-size: 0.85rem;
             }
 
             .global-search {
@@ -168,9 +356,34 @@
                 font-size: 14px;
             }
 
+            .meta-bar {
+                justify-content: center;
+                text-align: center;
+                font-size: 0.82rem;
+            }
+
+            .stats-dashboard {
+                padding: 12px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+
+            .kpi-card {
+                padding: 10px 12px;
+            }
             .stats {
                 font-size: 0.8rem;
                 text-align: center;
+            }
+
+            .ad-container {
+                padding: 8px;
+                margin: 10px 0;
+                min-height: 68px;
             }
 
             .table-wrapper {
@@ -192,6 +405,20 @@
 <body>
 
 <div class="container">
+    <!-- =====================================================================
+         Google AdSense - Top Banner (Above Header / Search)
+         Replace data-ad-client and data-ad-slot with your real AdSense IDs.
+         ===================================================================== -->
+    <div class="ad-container" id="topAdBanner" aria-label="מודעה בראש העמוד">
+        <span class="ad-caption">מודעה (Google AdSense)</span>
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="ca-pub-YOUR_CLIENT_ID"
+             data-ad-slot="YOUR_TOP_SLOT_ID"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+    </div>
+
     <h1>חיפוש חלפים - GAC / AION</h1>
 
     <div class="controls-box">
@@ -207,90 +434,232 @@
             </tbody>
         </table>
     </div>
+
+    <!-- =====================================================================
+         [Google AdSense - שלב 2ב: מודעה תחתונה מתחת לטבלת החלפים]
+         החלף את ca-pub-YOUR_CLIENT_ID ואת YOUR_SLOT_ID_BOTTOM במזהים האמיתיים שלך.
+         ===================================================================== -->
+    <div class="ad-container" aria-label="אזור מודעה תחתון">
+        <span class="ad-caption">מודעה (Google AdSense)</span>
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="ca-pub-YOUR_CLIENT_ID"
+             data-ad-slot="YOUR_SLOT_ID_BOTTOM"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+    </div>
+
+    <footer class="page-footer" id="pageFooter" aria-label="מידע על העמוד וזכויות יוצרים">
+        <div id="lastUpdateText">עדכון אחרון: <strong id="lastUpdateValue">טוען תאריך...</strong></div>
+        <div><strong>כל הזכויות שמורות ל-R.K</strong></div>
+    </footer>
 </div>
 
 <script>
     let rawData = [];
     let headers = [];
+    let selectedModelChip = '';
 
     // כתובת CSV ברירת המחדל
     const DEFAULT_CSV_URL = 'https://gacparts.knizo.com/parts3.csv';
 
-    // ניקוי מוחלט של תווי רווח נסתרים ותווי כיווניות Unicode מהמק"טים
-    function sanitizeValue(val) {
+    // דגמים נפוצים לסינון מהיר בנוסף לדגמים שיופיעו דינמית בנתונים
+    const KNOWN_MODELS = ['AION V', 'AION Y', 'Hyper Tech', 'GE3 A75'];
+
+    // נתוני דוגמה לגיבוי למקרה שהטעינה מהשרת החיצוני נחסמת או נכשלת בסביבת תצוגה מקדימה
+    const FALLBACK_CSV_SAMPLE = `מק"ט,תיאור פריט,האם קיים במלאי,מחיר בש"ח לא כולל מע"מ,מתאים לדגמים,סיווג מוצר
+1110003ADU0110,יחידת בקרת הרכב,כן,"8,916.60",,מקורי
+1510039ADU0100,מקורי מנוע,כן,"22,683.50",GE3 A75,מקורי
+2510197ERD0000,מקורי נתיך בטיחות מתח גבוה,כן,"3,700.90",AION V,מקורי
+2610003AVN0500,בית מאוורר עם מנוע,כן,"4,149.20",AION Y,מקורי
+2610003CFC0000,מקורי רדיאטור עם מאוורר,כן,"5,488.20",Hyper Tech,מקורי
+2630003VN0500,מקורי משאבת נוזל קירור חשמלית,כן,"1,591.40",AION Y Hyper Tech,מקורי
+3210001CVN0300,מקורי ציריה שמאל,כן,"2,075.70",AION V,מקורי
+3510003CFC0000,מקורי מיסב גלגל קדמי,כן,"1,349.80",Hyper Tech,מקורי
+7210001AVN0400,מקורי פנס ראשי שמאל,כן,"8,040.50",AION Y,מקורי
+7210011CVN0200,מקורי פנס ראשי שמאל,כן,"9,607.50",AION V,מקורי`;
+
+    /**
+     * ניקוי מוחלט למק"טים (מזהים): מסיר תווי כיווניות נסתרים וכל רווח.
+     */
+    function sanitizeSku(val) {
         if (val === null || val === undefined) return '';
         return String(val)
-            .replace(/[\u200B-\u200D\uFEFF\u200E\u200F]/g, '')
+            .replace(/[\u200B-\u200F\uFEFF]/g, '')
             .replace(/\s+/g, '')
             .trim();
     }
 
-    // פענוח ה-CSV
-    function parseCSVContent(csvContent) {
-        Papa.parse(csvContent, {
-            header: true,
-            skipEmptyLines: true,
-            complete: function(results) {
-                processParsedData(results);
-            },
-            error: function(err) {
-                document.getElementById('searchStats').innerText = "שגיאה בפענוח הקובץ.";
-                console.error(err);
-            }
+    /**
+     * ניקוי טקסט כללי (תיאורים, דגמים ושאילתות חיפוש):
+     * מסיר תווי כיווניות נסתרים ורווחים כפולים/קצוות, אך שומר על רווחים פנימיים בעברית ובחיפוש.
+     */
+    function sanitizeText(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+            .replace(/[\u200B-\u200F\uFEFF]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    /**
+     * המרת מחרוזת מחיר (כולל פסיקים או נקודות/רווחים) למספר עשרוני תקין.
+     */
+    function parsePrice(val) {
+        if (val === null || val === undefined) return NaN;
+        const cleaned = String(val)
+            .replace(/[\u200B-\u200F\uFEFF₪\s]/g, '')
+            .replace(/,/g, '')
+            .trim();
+        if (!cleaned) return NaN;
+        const num = Number(cleaned);
+        return Number.isFinite(num) && num >= 0 ? num : NaN;
+    }
+
+    /**
+     * עיצוב מספר כמטבע שקל ישראלי (ללא מע"מ).
+     */
+    function formatILS(num) {
+        if (!Number.isFinite(num)) return '₪0.00';
+        return '₪' + num.toLocaleString('he-IL', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
         });
     }
 
-    // טעינת CSV מהשרת
-    function loadDefaultCSV() {
-        document.getElementById('searchStats').innerText = 'טוען נתונים...';
-
-        Papa.parse(DEFAULT_CSV_URL, {
-            download: true,
-            header: true,
-            skipEmptyLines: true,
-            complete: function(results) {
-                processParsedData(results);
-            },
-            error: function(error) {
-                document.getElementById('searchStats').innerText = 'לא ניתן לטעון את הקובץ מהשרת.';
-                console.error('CSV load error:', error);
-            }
-        });
+    /**
+     * זיהוי דינמי של שם עמודת המחיר ועמודת הדגמים מתוך כותרות ה-CSV.
+     */
+    function findPriceHeader() {
+        return headers.find(h => h.includes('מחיר')) || headers[4] || '';
     }
 
-    function processParsedData(results) {
-        rawData = results.data;
-        headers = results.meta.fields || [];
-        
-        if (headers.length === 0 && rawData.length > 0) {
-            headers = Object.keys(rawData[0]);
+    function findModelHeader() {
+        return headers.find(h => h.includes('דגם') || h.includes('דגמים')) || headers[5] || '';
+    }
+
+    function findStockHeader() {
+        return headers.find(h => h.includes('מלאי')) || '';
+    }
+
+    /**
+     * עדכון תצוגת העדכון האחרון בפוטר של העמוד.
+     */
+    function renderLastUpdatedFooter() {
+        const updateEl = document.getElementById('lastUpdateValue');
+        if (!updateEl) return;
+
+        try {
+            const parsedDocDate = document.lastModified ? new Date(document.lastModified) : null;
+            const targetDate = (parsedDocDate && !Number.isNaN(parsedDocDate.getTime()) && parsedDocDate.getFullYear() > 1970)
+                ? parsedDocDate
+                : new Date();
+
+            updateEl.textContent = targetDate.toLocaleDateString('he-IL', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+        } catch (err) {
+            console.warn('Could not format last modified date:', err);
+            updateEl.textContent = 'לא זמין';
         }
+    }
+
+    /**
+     * פענוח תוכן CSV באמצעות PapaParse.
+     */
+    function parseCSVContent(csvContent) {
+        const statsEl = document.getElementById('searchStats');
+        try {
+            Papa.parse(csvContent, {
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    processParsedData(results);
+                },
+                error: function(err) {
+                    console.error('CSV parse error:', err);
+                    if (statsEl) statsEl.textContent = 'שגיאה בפענוח נתוני ה-CSV.';
+                }
+            });
+        } catch (err) {
+            console.error('Unexpected parse error:', err);
+            if (statsEl) statsEl.textContent = 'שגיאה בפענוח הנתונים.';
+        }
+    }
+
+    /**
+     * טעינת CSV מהשרת החיצוני עם נפילה אוטומטית לנתוני גיבוי במקרה של כשל רשת/CORS.
+     */
+    function loadDefaultCSV() {
+        const statsEl = document.getElementById('searchStats');
+        if (statsEl) statsEl.textContent = 'טוען נתונים...';
+
+        try {
+            Papa.parse(DEFAULT_CSV_URL, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    if (results && Array.isArray(results.data) && results.data.length > 0) {
+                        processParsedData(results);
+                    } else {
+                        console.warn('Remote CSV returned empty data, loading fallback sample.');
+                        parseCSVContent(FALLBACK_CSV_SAMPLE);
+                    }
+                },
+                error: function(error) {
+                    console.warn('Remote CSV load failed, loading fallback sample:', error);
+                    parseCSVContent(FALLBACK_CSV_SAMPLE);
+                }
+            });
+        } catch (err) {
+            console.warn('CSV download threw an exception, loading fallback sample:', err);
+            parseCSVContent(FALLBACK_CSV_SAMPLE);
+        }
+    }
+
+    /**
+     * עיבוד הנתונים לאחר פענוח והצגתם בטבלה.
+     */
+    function processParsedData(results) {
+        rawData = Array.isArray(results.data) ? results.data : [];
+        headers = (results.meta && Array.isArray(results.meta.fields) && results.meta.fields.length > 0)
+            ? results.meta.fields
+            : (rawData.length > 0 ? Object.keys(rawData[0]) : []);
 
         buildTableHeader();
         renderTable(rawData);
     }
 
+    /**
+     * בניית כותרות הטבלה ושורת הסינון לפי עמודה.
+     */
     function buildTableHeader() {
         const thead = document.getElementById('tableHeader');
-        if (headers.length === 0) {
+        if (!thead) return;
+
+        if (!headers || headers.length === 0) {
             thead.innerHTML = '';
             return;
         }
 
         let headerRow = '<tr>';
         headers.forEach(header => {
-            headerRow += `<th>${header}</th>`;
+            headerRow += `<th>${sanitizeText(header)}</th>`;
         });
         headerRow += '</tr>';
 
         let filterRow = '<tr class="filter-row">';
-        headers.forEach((header) => {
+        headers.forEach(header => {
+            const safeHeaderAttr = String(header).replace(/"/g, '&quot;');
             filterRow += `
                 <th>
-                    <input type="text" 
-                           class="col-filter" 
-                           data-header="${header}" 
-                           onkeyup="filterParts()" 
+                    <input type="text"
+                           class="col-filter"
+                           data-header="${safeHeaderAttr}"
+                           onkeyup="filterParts()"
                            placeholder="סנן...">
                 </th>`;
         });
@@ -299,47 +668,65 @@
         thead.innerHTML = headerRow + filterRow;
     }
 
+    /**
+     * רינדור שורות הטבלה ועדכון מונה התוצאות.
+     */
     function renderTable(data) {
         const tbody = document.getElementById('tableBody');
+        const statsEl = document.getElementById('searchStats');
+        if (!tbody) return;
+
         tbody.innerHTML = '';
 
-        if (!data || data.length === 0) {
-            tbody.innerHTML = `<tr><td class="status-msg" colspan="${headers.length || 1}">לא נמצאו תוצאות</td></tr>`;
-            document.getElementById('searchStats').innerText = "מציג 0 תוצאות";
+        if (!Array.isArray(data) || data.length === 0) {
+            const colSpan = headers.length || 1;
+            tbody.innerHTML = `<tr><td class="status-msg" colspan="${colSpan}">לא נמצאו תוצאות</td></tr>`;
+            if (statsEl) statsEl.textContent = `מציג 0 מתוך ${rawData.length} פריטים`;
             return;
         }
 
-        let fragment = document.createDocumentFragment();
+        const priceHeader = findPriceHeader();
+        const fragment = document.createDocumentFragment();
 
         data.forEach(row => {
-            let tr = document.createElement('tr');
+            const tr = document.createElement('tr');
             headers.forEach((header, index) => {
-                let td = document.createElement('td');
-                let rawVal = row[header] !== undefined ? row[header] : '';
+                const td = document.createElement('td');
+                const rawVal = row[header] !== undefined && row[header] !== null ? row[header] : '';
 
                 if (index === 0) {
                     td.classList.add('sku-cell');
-                    td.textContent = sanitizeValue(rawVal);
+                    td.textContent = sanitizeSku(rawVal);
+                } else if (header === priceHeader) {
+                    td.classList.add('price-cell');
+                    const parsedNum = parsePrice(rawVal);
+                    td.textContent = Number.isFinite(parsedNum) ? formatILS(parsedNum) : sanitizeText(rawVal);
                 } else {
-                    td.textContent = String(rawVal).trim();
+                    td.textContent = sanitizeText(rawVal);
                 }
-                
+
                 tr.appendChild(td);
             });
             fragment.appendChild(tr);
         });
 
         tbody.appendChild(fragment);
-        document.getElementById('searchStats').innerText = `מציג ${data.length} מתוך ${rawData.length} פריטים`;
+        if (statsEl) {
+            statsEl.textContent = `מציג ${data.length} מתוך ${rawData.length} פריטים`;
+        }
     }
 
+    /**
+     * סינון החלפים לפי חיפוש כללי וסינון פרטני לכל עמודה.
+     */
     function filterParts() {
-        const globalQuery = sanitizeValue(document.getElementById('searchInput').value).toLowerCase();
+        const searchInput = document.getElementById('searchInput');
+        const globalQuery = searchInput ? sanitizeText(searchInput.value).toLowerCase() : '';
+        const globalSkuQuery = searchInput ? sanitizeSku(searchInput.value).toLowerCase() : '';
 
         const colFilters = {};
-        const filterInputs = document.querySelectorAll('.col-filter');
-        filterInputs.forEach(input => {
-            const val = sanitizeValue(input.value).toLowerCase();
+        document.querySelectorAll('.col-filter').forEach(input => {
+            const val = sanitizeText(input.value).toLowerCase();
             if (val) {
                 const header = input.getAttribute('data-header');
                 colFilters[header] = val;
@@ -347,18 +734,23 @@
         });
 
         const filtered = rawData.filter(row => {
-            if (globalQuery) {
-                const matchesGlobal = headers.some(header => {
-                    const cellVal = sanitizeValue(row[header]).toLowerCase();
-                    return cellVal.includes(globalQuery);
+            if (globalQuery || globalSkuQuery) {
+                const matchesGlobal = headers.some((header, idx) => {
+                    const cellText = sanitizeText(row[header]).toLowerCase();
+                    if (idx === 0) {
+                        const cellSku = sanitizeSku(row[header]).toLowerCase();
+                        return cellSku.includes(globalSkuQuery) || cellText.includes(globalQuery);
+                    }
+                    return cellText.includes(globalQuery);
                 });
                 if (!matchesGlobal) return false;
             }
 
-            for (let header in colFilters) {
+            for (const header in colFilters) {
                 const filterVal = colFilters[header];
-                const cellVal = sanitizeValue(row[header]).toLowerCase();
-                if (!cellVal.includes(filterVal)) {
+                const cellVal = sanitizeText(row[header]).toLowerCase();
+                const cellSku = sanitizeSku(row[header]).toLowerCase();
+                if (!cellVal.includes(filterVal) && !cellSku.includes(filterVal)) {
                     return false;
                 }
             }
@@ -369,7 +761,28 @@
         renderTable(filtered);
     }
 
-    document.addEventListener('DOMContentLoaded', loadDefaultCSV);
+    /**
+     * אתחול משבצות Google AdSense בעמוד בצורה בטוחה.
+     */
+    function initAdSenseSlots() {
+        try {
+            const slots = document.querySelectorAll('ins.adsbygoogle');
+            if (!slots.length) return;
+
+            window.adsbygoogle = window.adsbygoogle || [];
+            slots.forEach(() => {
+                window.adsbygoogle.push({});
+            });
+        } catch (err) {
+            console.warn('AdSense initialization skipped:', err);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        renderLastUpdatedFooter();
+        loadDefaultCSV();
+        initAdSenseSlots();
+    });
 </script>
 
 </body>
