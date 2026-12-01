@@ -72,37 +72,6 @@
             font-size: 0.92rem;
         }
 
-        /* Google AdSense Slot Styling */
-        .ad-slot-wrapper {
-            background: var(--card-bg);
-            border: 1px dashed #cbd5e1;
-            border-radius: var(--radius-md);
-            padding: 10px 14px;
-            margin: 14px 0;
-            text-align: center;
-            min-height: 92px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .ad-label {
-            font-size: 0.7rem;
-            color: #94a3b8;
-            letter-spacing: 0.4px;
-            margin-bottom: 4px;
-            user-select: none;
-        }
-
-        .ad-slot-wrapper ins.adsbygoogle {
-            display: block;
-            width: 100%;
-            min-height: 60px;
-        }
-
         /* Sticky Search & Filter Controls */
         .controls-box {
             position: sticky;
@@ -179,7 +148,7 @@
             text-align: left;
         }
 
-        /* עיצוב אזורי מודעות Google AdSense */
+        /* עיצוב אזורי מודעות Google AdSense - תיקון רוחב מובטח למניעת availableWidth=0 */
         .ad-container {
             background: var(--card-bg);
             border: 1px dashed #cbd5e1;
@@ -187,18 +156,25 @@
             padding: 10px;
             margin: 14px 0;
             text-align: center;
-            min-height: 80px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            width: 100%;
+            min-height: 90px;
+            display: block;
+            overflow: hidden;
         }
 
         .ad-caption {
+            display: block;
             font-size: 0.72rem;
             color: #94a3b8;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
             user-select: none;
+        }
+
+        .ad-container ins.adsbygoogle {
+            display: block !important;
+            width: 100% !important;
+            min-width: 250px;
+            min-height: 60px;
         }
 
         .table-wrapper {
@@ -372,6 +348,7 @@
             .kpi-card {
                 padding: 10px 12px;
             }
+
             .stats {
                 font-size: 0.8rem;
                 text-align: center;
@@ -380,7 +357,7 @@
             .ad-container {
                 padding: 8px;
                 margin: 10px 0;
-                min-height: 68px;
+                min-height: 75px;
             }
 
             .table-wrapper {
@@ -406,7 +383,7 @@
     <div class="ad-container" id="topAdBanner" aria-label="מודעה בראש העמוד">
         <span class="ad-caption">מודעה (Google AdSense)</span>
         <ins class="adsbygoogle"
-             style="display:block"
+             style="display:block; width:100%;"
              data-ad-client="ca-pub-9523641784991088"
              data-ad-slot="6372562455"
              data-ad-format="auto"
@@ -430,10 +407,10 @@
     </div>
 
     <!-- Google AdSense - Bottom Banner (gac-parts) -->
-    <div class="ad-container" aria-label="אזור מודעה תחתון">
+    <div class="ad-container" id="bottomAdBanner" aria-label="אזור מודעה תחתון">
         <span class="ad-caption">מודעה (Google AdSense)</span>
         <ins class="adsbygoogle"
-             style="display:block"
+             style="display:block; width:100%;"
              data-ad-client="ca-pub-9523641784991088"
              data-ad-slot="6372562455"
              data-ad-format="auto"
@@ -715,24 +692,56 @@
         renderTable(filtered);
     }
 
+    /**
+     * אתחול בטוח של יחידות AdSense רק לאחר שלמיכל המודעה יש רוחב מוגדר (> 0)
+     * מונע את השגיאה: TagError: adsbygoogle.push() error: No slot size for availableWidth=0
+     */
     function initAdSenseSlots() {
-        try {
-            const slots = document.querySelectorAll('ins.adsbygoogle');
-            if (!slots.length) return;
+        const slots = document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])');
+        if (!slots.length) return;
 
-            window.adsbygoogle = window.adsbygoogle || [];
-            slots.forEach(() => {
-                window.adsbygoogle.push({});
-            });
-        } catch (err) {
-            console.warn('AdSense initialization skipped:', err);
-        }
+        slots.forEach((slot) => {
+            const pushSlotIfVisible = () => {
+                const width = slot.getBoundingClientRect().width || slot.offsetWidth;
+                if (slot.offsetParent !== null && width > 0) {
+                    try {
+                        (window.adsbygoogle = window.adsbygoogle || []).push({});
+                    } catch (err) {
+                        console.warn('AdSense push skipped:', err);
+                    }
+                    return true;
+                }
+                return false;
+            };
+
+            // ניסיון הפעלה מיידי אם המיכל כבר בעל רוחב תקין
+            if (pushSlotIfVisible()) return;
+
+            // אם הרוחב עדיין 0, נמתין עם ResizeObserver עד שיקבל רוחב
+            if ('ResizeObserver' in window) {
+                const observer = new ResizeObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.contentRect.width > 0) {
+                            if (pushSlotIfVisible()) {
+                                observer.disconnect();
+                                break;
+                            }
+                        }
+                    }
+                });
+                observer.observe(slot);
+            }
+        });
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         renderLastUpdatedFooter();
         loadDefaultCSV();
-        initAdSenseSlots();
+    });
+
+    // הפעלת המודעות לאחר טעינה מלאה של העמוד וה-CSS כדי להבטיח חישוב רוחב מדויק
+    window.addEventListener('load', function() {
+        setTimeout(initAdSenseSlots, 150);
     });
 </script>
 
